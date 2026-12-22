@@ -1,0 +1,77 @@
+name: Обновление сайта
+
+on:
+  schedule:
+    - cron: "23 6 * * *"   # каждый день в 09:23 по Москве, GitHub может задержать запуск
+  workflow_dispatch:       # кнопка Run workflow
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: site
+  cancel-in-progress: false
+
+env:
+  TZ: Europe/Moscow
+  # "0" - только обобщённая статистика, "1" - список вакансий со ссылками на hh.ru
+  SHOW_CARDS: "0"
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Достать вчерашнюю базу
+        env:
+          KEY: ${{ secrets.HH_CLIENT_SECRET }}
+        run: |
+          mkdir -p data
+          if git fetch --depth=1 origin state 2>/dev/null; then
+            git show FETCH_HEAD:state.enc > state.enc
+            openssl enc -d -aes-256-cbc -pbkdf2 -pass env:KEY -in state.enc -out data/vacancies.json \
+              || { echo "База зашифрована другим ключом, начинаю заново"; rm -f data/vacancies.json; }
+          else
+            echo "Первый запуск, базы ещё нет"
+          fi
+
+      - name: Собрать новые вакансии
+        env:
+          HH_EMAIL: ${{ secrets.HH_EMAIL }}
+          HH_CLIENT_ID: ${{ secrets.HH_CLIENT_ID }}
+          HH_CLIENT_SECRET: ${{ secrets.HH_CLIENT_SECRET }}
+        run: python3 -u monitor.py --cloud
+
+      - name: Сохранить базу в зашифрованном виде
+        env:
+          KEY: ${{ secrets.HH_CLIENT_SECRET }}
+          GIT_AUTHOR_NAME: site-bot
+          GIT_AUTHOR_EMAIL: site-bot@users.noreply.github.com
+          GIT_COMMITTER_NAME: site-bot
+          GIT_COMMITTER_EMAIL: site-bot@users.noreply.github.com
+        run: |
+          openssl enc -aes-256-cbc -pbkdf2 -salt -pass env:KEY -in data/vacancies.json -out state.enc
+          blob=$(git hash-object -w state.enc)
+          tree=$(printf '100644 blob %s\tstate.enc\n' "$blob" | git mktree)
+          commit=$(git commit-tree "$tree" -m "База на $(date +%F)")
+          git push --force origin "$commit:refs/heads/state"
+
+      - name: Подготовить страницу
+        run: |
+          mkdir -p site/data
+          cp index.html site/
+          cp data/site.js site/data/
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: site
+      - uses: actions/deploy-pages@v4
+        id: deploy
