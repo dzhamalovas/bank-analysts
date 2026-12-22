@@ -5,6 +5,7 @@
   py monitor.py --install 10:00  запускать каждый день в 10:00 (Windows)
   py monitor.py --uninstall      отключить ежедневный запуск
   py monitor.py --rebuild        пересобрать сайт без обращения к hh.ru
+  python monitor.py --cloud      режим GitHub Actions: ключи берутся из секретов репозитория
 
 Ключи лежат в файле .env рядом с программой. Никому его не отправляйте.
 Нужен только Python 3.8+, дополнительные библиотеки не нужны.
@@ -20,6 +21,7 @@ API, PAUSE, PER_PAGE, DEPTH, JOB = "https://api.hh.ru", 0.35, 100, 2000, "HH Mon
 CORE = {"150": "Бизнес-аналитик", "148": "Системный аналитик", "156": "Аналитик данных / BI", "164": "Продуктовый аналитик"}
 NEAR = ["10", "165", "157", "134", "163"]
 EXPERIENCE = ["noExperience", "between1And3", "between3And6", "moreThan6"]
+CLOUD = False      # запуск на GitHub Actions
 IS_ANALYST = re.compile(r"аналити|analy", re.I)
 BAD_EMPLOYER = re.compile(r'Гринатом|РОСНАНО|Деловые Решения|Sminex|Аэропорты|ЕВРАЗ|Экспомобилити|^Лучи|Sputnik|ОВК М|ВАНДЛ|Конкурентные Закупки|РУСАУДИТ|МТС Финансы|^Kept|Смарт Горизонт|^\?$|Группа страховых компаний|^$|РусГидро|ФСК|ИНФОРМАУДИТСЕРВИС|SCHNEIDER|Открытая мобильная|АйТи-Сервис|Ренессанс-Луганск|Первые ИТ|Коллегия Юристов|РН-Учет|Вкусно|Veta|Аудиторско-консалтинговое|Ренессанс Девелопмент|Антарес|Финвектор|Расчетный центр Урала|Ломбард')
 BAD_TITLE = re.compile(r'Преподаватель|маркетолог|Бухгалтер-аналитик|Главный бухгалтер|HR-аналитик|Провизор|аналитик-редактор|Инженер прикладной|SOC|SOAR|Vulnerability|VM$|информационной безопасности|Количественный|целевых маркетинговых|событийного маркетинга',re.I)
@@ -158,7 +160,17 @@ class Stop(Exception):
 
 
 # ---------- настройки и доступ ----------
+def cards():
+    """Показывать ли отдельные вакансии. В облаке по умолчанию только обобщённая статистика."""
+    return not CLOUD or os.environ.get("SHOW_CARDS") == "1"
+
+
 def read_env():
+    if CLOUD:
+        env = {k: os.environ.get(k, "").strip() for k in ("HH_EMAIL", "HH_CLIENT_ID", "HH_CLIENT_SECRET", "HH_TOKEN")}
+        if not (env["HH_EMAIL"] and env["HH_CLIENT_ID"] and env["HH_CLIENT_SECRET"]):
+            raise Stop("Добавьте секреты HH_EMAIL, HH_CLIENT_ID и HH_CLIENT_SECRET: Settings, Secrets and variables, Actions.")
+        return env
     if not os.path.exists(ENV):
         with open(ENV, "w", encoding="utf-8") as f:
             f.write(ENV_TEMPLATE)
@@ -179,6 +191,8 @@ def read_env():
 
 def save_token(token):
     """Токен хранится в .env: повторный запрос отменил бы прежний."""
+    if CLOUD:
+        return
     with open(ENV, encoding="utf-8-sig") as f:
         lines = [x for x in f.read().splitlines() if not x.startswith("HH_TOKEN=")]
     with open(ENV, "w", encoding="utf-8") as f:
@@ -200,7 +214,7 @@ class HH:
             with urllib.request.urlopen(req, timeout=30) as r:
                 self.token = json.loads(r.read().decode())["access_token"]
         except urllib.error.HTTPError as e:
-            raise Stop("hh.ru не выдал токен (код %s). Проверьте HH_CLIENT_ID и HH_CLIENT_SECRET в .env." % e.code)
+            raise Stop("hh.ru не выдал токен (код %s). Проверьте HH_CLIENT_ID и HH_CLIENT_SECRET." % e.code)
         except (urllib.error.URLError, OSError):
             raise Stop("Нет связи с hh.ru. Проверьте интернет.")
         save_token(self.token); self.renewed = True
@@ -361,7 +375,18 @@ def build(db, error=None):
     rows = [[i, r["title"], r["employer"], r["city"], r["level"], r["role"], r["exp"], r["pay"], r["req"], r["plus"], r["all"],
              int(r["has_req"]), r["published"], r["seen"], r["closed"], int(r["no_keys"]),
              int(bool(last) and r.get("added_at") == last["at"]), int(bool(last) and r.get("closed_at") == last["at"])] for i, r in db["items"].items()]
-    data = {"updated": ok[-1]["at"] if ok else None, "last": last, "prev": ok[-2]["at"] if len(ok) > 1 else None, "runs": ok[1:][-14:], "error": error,
+    emps = None
+    if not cards():             # без названий, номеров и работодателей: только то, что нужно для расчётов
+        count = {}
+        for r in db["items"].values():
+            count[r["employer"]] = count.get(r["employer"], 0) + 1
+        emps = sorted(count.items(), key=lambda x: (-x[1], x[0]))[:10]
+        for n, x in enumerate(sorted(rows, key=lambda x: (x[12], x[4], x[5]))):
+            t = x[1].lower()
+            x[0], x[1], x[2] = n, "старший" if re.search("старш|ведущ|главн", t) else "senior" if "senior" in t else "", "Сбер" if "сбер" in x[2].lower() else ""
+            x[16] = x[17] = 0
+        rows.sort(key=lambda x: x[0])
+    data = {"cloud": CLOUD, "cards": cards(), "emps": emps, "updated": ok[-1]["at"] if ok else None, "last": last, "prev": ok[-2]["at"] if len(ok) > 1 else None, "runs": ok[1:][-14:], "error": error,
             "started": ok[0]["at"][:10] if ok else None, "skills": [[n, t] for n, t, _, _ in SKILLS], "rows": rows}
     write(SITE, "window.HH=" + json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/") + ";")
 
@@ -406,7 +431,11 @@ def update():
         save(db)
     db["runs"].append({"at": stamp, "new": new, "closed": closed, "back": back,
                        "open": sum(not r["closed"] for r in items.values())})
+    if CLOUD:                   # закрытые вакансии на публичном сайте не храним
+        db["items"] = {i: r for i, r in items.items() if not r["closed"]}
     save(db); build(db)
+    if CLOUD:                   # журнал GitHub виден всем, поэтому без названий
+        print("Готово. Новых: %d, закрылось: %d, открыто: %d" % (new, closed, db["runs"][-1]["open"])); return
     print("\n+%s с прошлого обновления" % plural(new, "новая вакансия", "новые вакансии", "новых вакансий"))
     for r in fresh[:20]:
         print("   + %s, %s" % (r["title"], r["employer"]))
@@ -454,7 +483,15 @@ def task_xml(at, exe):
 
 
 def main(argv):
+    global CLOUD
+    CLOUD = "--cloud" in argv
     auto = "--auto" in argv
+    os.makedirs(p_("data"), exist_ok=True)
+    if CLOUD:
+        try:
+            update(); return 0
+        except Stop as e:
+            print("Остановилась: %s" % e); return 1
     if auto:
         sys.stdout = sys.stderr = open(LOG, "a", encoding="utf-8", buffering=1); print("\n" + dt.datetime.now().isoformat(timespec="minutes"))
     try:
