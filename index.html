@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0C0B0B">
+<title>Вакансии аналитиков в банках</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400..700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--panel:#0C0B0B;--panel2:#181616;--ink:#F5F2F0;--soft:#ACA5A2;--line:#2B2726;--edge:#4B4442;--rose:#F26A55;--red:#C8322B;--l1:#94322C;--l2:#D9473B;--l3:#F0DCCB;--grad:linear-gradient(100deg,#B32A25 0%,#5E1A19 58%,#211313 100%)}
+*{box-sizing:border-box}
+html{background:#060505}
+body{margin:0;min-height:100vh;color:var(--ink);font:16px/1.5 Onest,"Segoe UI",system-ui,sans-serif;padding:32px 24px;background:radial-gradient(60% 520px at 6% 460px,#4A0F0E 0%,transparent 70%),radial-gradient(50% 480px at 99% 260px,#3C0C0C 0%,transparent 70%),#060505}
+.wrap{max-width:1320px;margin:0 auto;padding:28px;border-radius:28px;border:1px solid #4E4745;background:radial-gradient(60% 380px at 66% 0,#5A2320 0%,transparent 75%),linear-gradient(180deg,#343030 0,#272424 620px,#201D1D 100%)}
+h1{font-size:34px;line-height:1.15;font-weight:500;letter-spacing:-.015em;margin:0;text-wrap:balance}
+h2{font-size:20px;line-height:1.3;font-weight:500;margin:0}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--ink)}
+:focus-visible{outline:2px solid var(--rose);outline-offset:2px;border-radius:8px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:16px 24px;flex-wrap:wrap;position:relative;z-index:3}
+.stamp{color:#D6CFCC;font-size:15px;margin:0}
+.warn{background:var(--panel);border:1px solid var(--red);padding:14px 18px;border-radius:16px;margin:20px 0 0}
+.since{position:relative;display:inline-block}
+.plus{border:1px solid var(--edge);background:var(--panel);color:var(--rose);font-size:14px;font-weight:600;line-height:1.5;padding:3px 12px;border-radius:99px;margin-left:12px;font-variant-numeric:tabular-nums}
+.plus.zero{color:var(--soft)}
+.pop{position:absolute;right:0;top:100%;padding-top:8px;width:340px;max-width:calc(100vw - 32px);z-index:8;visibility:hidden;opacity:0}
+.since:hover .pop,.since:focus-within .pop{visibility:visible;opacity:1}
+.since.shut .pop{visibility:hidden;opacity:0}
+.pop>div{max-height:min(440px,72vh);overflow:auto;background:var(--panel2);color:var(--ink);border:1px solid var(--edge);border-radius:18px;padding:16px 18px;box-shadow:0 16px 40px rgba(0,0,0,.55);font-size:14.5px;line-height:1.4}
+.pop p{margin:0 0 8px;color:var(--soft)}
+.pop h4{margin:12px 0 4px;font-size:14px;font-weight:600}
+.pop ul{margin:0;padding:0;list-style:none}
+.pop li{padding:4px 0;overflow-wrap:anywhere}
+.pop li span{display:block;color:var(--soft);font-size:13.5px}
+.pop .link{font-size:14px;margin-top:4px}
+/* панели */
+.days,.box,.list,.empty,.fold{background:var(--panel);border:1px solid var(--edge);border-radius:22px}
+/* лента дней */
+.days{margin-top:24px;padding:22px 24px 14px}
+.dayhead{display:flex;justify-content:space-between;gap:6px 16px;align-items:baseline;flex-wrap:wrap}
+.dayhead p{margin:0;color:var(--soft);font-size:15px}
+.strip{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:5px;margin-top:18px}
+.day{border:0;background:none;padding:0;display:flex;flex-direction:column;min-width:0;border-radius:10px}
+.day .plot{height:132px;display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch}
+.day .n{font-size:13px;color:var(--soft);line-height:1.5;text-align:center;font-variant-numeric:tabular-nums}
+.day .bar{background:linear-gradient(180deg,#9E2F2A,#561A19);border-radius:6px 6px 0 0;min-height:2px}
+.day.we .bar{background:linear-gradient(180deg,#5A2A27,#371B1A)}
+.day.fresh .bar{background:linear-gradient(180deg,#DB4435,#96221D)}
+.day .d{border-top:1px solid var(--line);font-size:13px;line-height:1.25;color:var(--soft);padding:6px 0 8px;text-align:center}
+.day:not(:disabled):hover .bar{filter:brightness(1.2)}
+.day:disabled{cursor:default;color:inherit}
+.day[aria-pressed=true]{background:#2A1A19}
+.day[aria-pressed=true] .d,.day[aria-pressed=true] .n{color:var(--ink);font-weight:600}
+/* вкладки */
+.tabs{display:flex;gap:8px;margin:24px 0 18px}
+.tabs button{border:1px solid transparent;background:var(--panel);padding:10px 24px;border-radius:99px;font-size:16px;font-weight:500}
+.tabs button:hover{border-color:var(--edge)}
+.tabs button[aria-selected=true]{background:var(--grad);border-color:#8C2B27}
+.cols{display:grid;grid-template-columns:276px minmax(0,1fr);gap:20px;align-items:start}
+.fold{padding:22px 20px;position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto;scrollbar-width:thin;scrollbar-color:var(--edge) transparent}
+.filters{display:grid;gap:20px}
+.filters label,.filters legend{display:block;font-size:14px;font-weight:600;margin-bottom:6px;padding:0}
+.filters input[type=search],.filters select{width:100%;padding:10px 16px;border:1px solid var(--edge);background:var(--panel2);border-radius:99px}
+.filters input::placeholder{color:var(--soft);opacity:1}
+.filters option{background:var(--panel2)}
+fieldset{border:0;margin:0;padding:0;min-width:0}
+.chk{display:flex!important;gap:10px;align-items:center;font-weight:400!important;font-size:15px!important;margin:0!important;padding:4px 0!important}
+.chk input{width:17px;height:17px;accent-color:var(--rose);margin:0;flex:none}
+.chk span{color:var(--soft);margin-left:auto;font-variant-numeric:tabular-nums;font-size:14px}
+.link{border:0;background:none;color:var(--ink);padding:0;text-decoration:underline;text-decoration-color:var(--rose);text-decoration-thickness:1.5px;text-underline-offset:3px;text-align:left}
+.count{margin:0 0 14px;color:#D6CFCC}
+.count b{color:var(--ink);font-weight:600}
+.group{font-size:15px;font-weight:500;color:#D6CFCC;margin:24px 0 10px}
+.group:first-child{margin-top:0}
+.list{overflow:hidden}
+.v{display:grid;grid-template-columns:minmax(0,1fr) 170px 34px;gap:4px 20px;padding:17px 22px;border-top:1px solid var(--line)}
+.v:first-child{border-top:0}
+.v:hover{background:#141212}
+.v h3{margin:0;font-size:17px;line-height:1.35;font-weight:500;overflow-wrap:anywhere}
+.v h3 a{color:var(--ink);text-decoration:none}.v h3 a:hover{color:var(--rose);text-decoration:underline;text-underline-offset:3px}
+.v .who{color:var(--soft);font-size:15px;margin:2px 0 0}
+.v .right{text-align:right;font-size:15px}
+.v .right b{display:block;font-size:16px;font-weight:600;font-variant-numeric:tabular-nums}
+.v .right span{color:var(--soft)}
+.sk{margin:8px 0 0;font-size:14.5px}
+.sk i{font-style:normal;color:var(--soft)}
+.badge{font-size:13px;font-weight:500;padding:1px 10px;border-radius:99px;margin-left:8px;white-space:nowrap;vertical-align:1px}
+.badge.n{background:#3A1614;color:#FF9C88}.badge.c{background:var(--panel2);color:var(--soft)}
+.note{margin:6px 0 0;font-size:14px;color:var(--rose)}
+.star{border:0;background:none;font-size:21px;line-height:1;color:var(--soft);width:34px;height:34px;padding:0}
+.star[aria-pressed=true]{color:var(--rose)}
+.more{display:block;margin:20px auto 0;padding:11px 26px;border:1px solid var(--edge);border-radius:99px;background:var(--panel);font-weight:500}
+.more:hover{border-color:var(--rose)}
+.empty{padding:32px 24px;color:var(--soft)}
+/* аналитика */
+.an{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.box{padding:22px 24px;min-width:0}
+.box.wide{grid-column:1/-1}
+.box>p{color:var(--soft);font-size:15px;margin:6px 0 16px;max-width:75ch}
+.sw{display:inline-flex;gap:6px;flex-wrap:wrap;margin:0 18px 14px 0}
+.sw .chk{padding:6px 16px!important;border:1px solid var(--edge);border-radius:99px;cursor:pointer}
+.sw .chk:has(input:checked){background:var(--grad);border-color:#8C2B27}
+.sw .chk:has(input:focus-visible){outline:2px solid var(--rose);outline-offset:2px}
+.sw .chk input{position:absolute;opacity:0;width:1px;height:1px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th{font-size:14px;color:var(--soft);font-weight:500;text-align:left;padding:6px 12px 8px 0;border-bottom:1px solid var(--line)}
+td{padding:8px 12px 8px 0;border-bottom:1px solid var(--line);font-size:15px;vertical-align:middle}
+tr:last-child td{border-bottom:0}
+.b{display:flex;align-items:center;gap:8px}
+.b>div{height:12px;border-radius:0 6px 6px 0;min-width:2px;flex:none}
+.num{text-align:right}
+.find{display:grid}
+.find div{display:grid;grid-template-columns:140px minmax(0,1fr);gap:18px;padding:12px 0;border-top:1px solid var(--line);align-items:baseline}
+.find div:first-child{border-top:0}
+.find b{font-size:22px;font-weight:600;line-height:1.2;font-variant-numeric:tabular-nums}
+.find span{font-size:15px}
+.find small{display:block;color:var(--soft);font-size:14px}
+.foot{max-width:1320px;margin:18px auto 0;padding:0 28px;color:var(--soft);font-size:14px}
+.nocards .tabs,.nocards .own{display:none}
+.nocards .cols{margin-top:24px}
+#tip{position:fixed;pointer-events:none;background:var(--panel2);border:1px solid var(--edge);color:var(--ink);padding:7px 12px;border-radius:12px;font-size:14px;line-height:1.35;z-index:9;opacity:0;max-width:260px}
+.fold>summary{display:none}
+@media (max-width:860px){
+ body{padding:0}.wrap{padding:22px 14px 48px;border-radius:0;border:0;min-height:100vh}h1{font-size:27px}
+ .since{position:static}.pop{right:auto;left:0;width:100%}
+ .cols{grid-template-columns:minmax(0,1fr);gap:18px}
+ .fold{position:static;max-height:none;padding:0}
+ .fold>summary{display:block;font-weight:500;padding:13px 18px;cursor:pointer}
+ .fold .filters{padding:4px 18px 20px}
+ .days{padding:18px 14px 8px}.strip{overflow-x:auto;grid-auto-columns:34px;padding-bottom:6px;scrollbar-width:thin;scrollbar-color:var(--edge) transparent}
+ .v{grid-template-columns:minmax(0,1fr) 34px;padding:15px 16px}.v .right{grid-column:1;grid-row:2;text-align:left}.v .right b{display:inline;margin-right:8px}.star{grid-column:2;grid-row:1}
+ .an{grid-template-columns:minmax(0,1fr)}.box{padding:18px 16px}
+ .find div{grid-template-columns:minmax(0,1fr);gap:2px}.scroll{overflow-x:auto}.scroll table{min-width:520px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <header class="top"><h1>Вакансии аналитиков в банках и финтехе</h1><div class="stamp"><span id="stamp"></span><span id="since" class="since"></span></div></header>
+ <div id="warn"></div>
+ <section class="days" aria-label="Публикации по дням">
+  <div class="dayhead"><h2 id="dayt"></h2><p id="dayhint">Нажмите на день, чтобы увидеть его вакансии</p></div>
+  <div class="strip" id="strip"></div>
+ </section>
+ <div class="tabs" role="tablist"><button role="tab" id="t1" aria-controls="p1">Вакансии</button><button role="tab" id="t2" aria-controls="p2">Аналитика</button></div>
+ <div class="cols">
+  <details class="fold" id="fold"><summary>Фильтры</summary>
+  <form class="filters" id="f" onsubmit="return false">
+   <div class="own"><label for="q">Поиск</label><input type="search" id="q" placeholder="Вакансия или банк"></div>
+   <fieldset><legend>Роль</legend><div id="fr"></div></fieldset>
+   <fieldset><legend>Уровень</legend><div id="fl"></div></fieldset>
+   <div><label for="city">Город</label><select id="city"></select></div>
+   <div><label for="skill">Требуют навык</label><select id="skill"></select></div>
+   <fieldset><legend>Показать</legend>
+    <label class="chk"><input type="checkbox" id="sal">Только с зарплатой</label>
+    <label class="chk own"><input type="checkbox" id="fav">Только отмеченные</label>
+    <label class="chk own" id="oldl"><input type="checkbox" id="old">Вместе с закрытыми<span id="oldn"></span></label></fieldset>
+   <button type="button" class="link" id="clear">Сбросить фильтры</button>
+  </form></details>
+  <main>
+   <section id="p1" role="tabpanel" aria-labelledby="t1"></section>
+   <section id="p2" role="tabpanel" aria-labelledby="t2" hidden></section>
+  </main>
+ </div>
+</div>
+<footer class="foot" id="foot" hidden></footer>
+<div id="tip" role="status"></div>
+<script src="data/site.js"></script>
+<script>
+(function(){
+"use strict";
+var $=function(i){return document.getElementById(i)};
+var esc=function(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})};
+if(!window.HH){$("warn").innerHTML='<p class="warn">Данных пока нет. Запустите run.bat, и страница заполнится.</p>';document.querySelector(".days").hidden=true;document.querySelector(".tabs").hidden=true;document.querySelector(".cols").hidden=true;return}
+var D=window.HH,SK=D.skills,LV=["Junior","Middle","Senior"],LC=["var(--l1)","var(--l2)","var(--l3)"];
+var RO=["Бизнес-аналитик","Системный аналитик","Аналитик данных / BI","Продуктовый аналитик","Смежные роли"];
+var V=D.rows.map(function(r){return{id:r[0],t:r[1],e:r[2],c:r[3],l:r[4],r:r[5],x:r[6],p:r[7],q:r[8],s:r[9],a:r[10],h:r[11],d:r[12],seen:r[13],z:r[14],k:r[15],nw:r[16],cl:r[17]}});
+V.sort(function(a,b){return a.d<b.d?1:a.d>b.d?-1:a.t<b.t?-1:1});
+var short=function(n){return n.replace(/ \(.*\)/,"").replace("Спецификации/ТЗ/user stories","ТЗ и спецификации").replace("REST/API/интеграции","REST API").replace("Data governance/качество данных","Качество данных").replace("Дашборды/визуализация","Дашборды").replace("Git/CI-CD/DevOps","Git и DevOps").replace("Agile/Scrum/Kanban","Agile").replace("Excel/VBA","Excel").replace("Финансовый анализ/юнит-экономика","Финансовый анализ").replace("Jira/Confluence","Jira и Confluence").replace("ML/скоринг","ML и скоринг").replace("1С/SAP/ERP","1С и SAP").replace("АБС/банковские системы","АБС").replace("Аналитическое/системное мышление","Аналитическое мышление").replace("Коммуникация/","Коммуникация, ").replace("Архитектура/проектирование","Архитектура").replace("BPMN/моделирование процессов","BPMN").replace("UML/диаграммы","UML").replace("Kafka/JSON/XML/очереди","Kafka, JSON, XML").replace("DWH/ETL/Big Data","DWH и ETL").replace("Регуляторика/отчётность/комплаенс","Регуляторика и отчётность").replace("LLM/ИИ","ИИ-инструменты").replace("Тестирование/UAT","Тестирование").replace("A/B-тесты","A∕B-тесты").replace(/\//g,", ")};
+var MN=["января","февраля","марта","апреля","мая","июня","июля","августа","сентября","октября","ноября","декабря"],WD=["вс","пн","вт","ср","чт","пт","сб"];
+var dt=function(s){var p=s.split("-");return new Date(+p[0],p[1]-1,+p[2])};
+var iso=function(d){return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)};
+var day=function(s){var d=dt(s);return d.getDate()+" "+MN[d.getMonth()]};
+var pl=function(n,a,b,c){var m=n%100,k=n%10;return n+" "+(m>10&&m<20?c:k==1?a:k>1&&k<5?b:c)};
+var last=(D.updated||iso(new Date())).slice(0,10),yest=(function(){var d=dt(last);d.setDate(d.getDate()-1);return iso(d)})();
+var fresh=function(v){return!v.z&&v.d>=yest};
+var fav={};try{fav=JSON.parse(localStorage.getItem("hh-fav")||"{}")}catch(e){}
+var NC=D.cards===false,S={tab:NC?2:1,day:null,only:null,n:40,mode:"req",type:"hard"};
+/* шапка */
+if(NC){document.body.classList.add("nocards");$("dayhint").textContent="По дате публикации, 30 дней"}
+if(D.cloud){$("oldl").style.display="none";$("foot").hidden=false;$("foot").textContent="Учебное исследование. Сайт не связан с HeadHunter."+(NC?" Показана только обобщённая статистика по открытым вакансиям.":"")}
+$("stamp").textContent=D.updated?"Обновлено "+day(last)+" в "+D.updated.slice(11,16):"Ещё не обновлялось";
+var age=D.updated?(Date.now()-new Date(D.updated).getTime())/36e5:0;
+if(D.error)$("warn").innerHTML='<p class="warn">Последнее обновление не прошло. '+esc(D.error)+' Ниже данные прошлого раза.</p>';
+else if(age>48)$("warn").innerHTML='<p class="warn">Данные не обновлялись '+pl(Math.floor(age/24),"день","дня","дней")+(D.cloud?".":". Запустите run.bat или проверьте ежедневный запуск.")+"</p>";
+var op=V.filter(function(v){return!v.z}),fr=op.filter(fresh).length;
+$("dayt").textContent=(fr?pl(fr,"новая вакансия","новые вакансии","новых вакансий")+" за вчера и сегодня, ":"За вчера и сегодня новых нет, ")+pl(op.length,"открыта","открыто","открыто")+" всего";
+$("oldn").textContent=V.length-op.length;
+/* с прошлого обновления */
+(function(){var L=D.last,box=$("since");if(!L||!D.prev)return;var w=D.prev.slice(0,10),when=(w==last?"сегодня":w==yest?"вчера":day(w))+" в "+D.prev.slice(11,16);
+var part=function(k,n,t){var A=V.filter(function(v){return v[k]});if(!n)return"";return"<h4>"+t+": "+n+"</h4>"+(A.length?"<ul>"+A.slice(0,3).map(function(v){return"<li>"+esc(v.t)+"<span>"+esc(v.e)+"</span></li>"}).join("")+'</ul><button type="button" class="link" data-only="'+k+'">Показать в списке</button>':"")};
+box.innerHTML='<button type="button" class="plus'+(L.new?"":" zero")+'" aria-describedby="pop" aria-label="'+pl(L.new,"новая вакансия","новые вакансии","новых вакансий")+' с прошлого обновления">+'+L.new+'</button><div class="pop" id="pop"><div><p>С прошлого обновления, '+when+"</p>"+(L.new||L.closed?part("nw",L.new,"Добавилось")+part("cl",L.closed,"Закрылось"):"Ничего не изменилось.")+"</div></div>";
+box.addEventListener("click",function(e){var b=e.target.closest("[data-only]");if(!b)return;$("f").reset();S.day=null;S.only=b.dataset.only;S.n=40;S.tab=1;box.classList.add("shut");b.blur();draw()});
+box.addEventListener("mouseleave",function(){box.classList.remove("shut")});box.addEventListener("focusin",function(){box.classList.remove("shut")});
+document.addEventListener("keydown",function(e){if(e.key=="Escape")box.classList.add("shut")})})();
+/* лента дней */
+(function(){var d=dt(last),A=[],m=1,i;for(i=29;i>=0;i--){var x=new Date(d);x.setDate(d.getDate()-i);A.push(iso(x))}
+var c={};V.forEach(function(v){c[v.d]=(c[v.d]||0)+1});A.forEach(function(k){m=Math.max(m,c[k]||0)});
+$("strip").innerHTML=A.map(function(k){var n=c[k]||0,w=dt(k),we=w.getDay()%6==0;return'<button type="button" class="day'+(we?" we":"")+(k>=yest?" fresh":"")+'" data-d="'+k+'"'+(NC?" disabled":' aria-pressed="false"')+'  aria-label="'+day(k)+': '+pl(n,"вакансия","вакансии","вакансий")+'"><span class="plot"><span class="n">'+(n||"")+'</span><span class="bar" style="height:'+Math.round(n/m*104)+'px"></span></span><span class="d">'+w.getDate()+"<br>"+WD[w.getDay()]+"</span></button>"}).join("");
+$("strip").scrollLeft=9999;
+$("strip").addEventListener("click",function(e){var b=e.target.closest(".day");if(!b)return;S.day=S.day==b.dataset.d?null:b.dataset.d;S.only=null;S.n=40;S.tab=1;draw()})})();
+/* фильтры */
+var cnt=function(k,x){return op.filter(function(v){return v[k]==x}).length};
+$("fr").innerHTML=RO.map(function(r){return'<label class="chk"><input type="checkbox" name="r" value="'+r+'">'+r+"<span>"+cnt("r",r)+"</span></label>"}).join("");
+$("fl").innerHTML=LV.map(function(r){return'<label class="chk"><input type="checkbox" name="l" value="'+r+'">'+r+"<span>"+cnt("l",r)+"</span></label>"}).join("");
+var cc={};op.forEach(function(v){cc[v.c]=(cc[v.c]||0)+1});
+$("city").innerHTML='<option value="">Все города</option>'+Object.keys(cc).sort(function(a,b){return cc[b]-cc[a]||(a<b?-1:1)}).map(function(c){return'<option value="'+esc(c)+'">'+esc(c)+" ("+cc[c]+")</option>"}).join("");
+$("skill").innerHTML='<option value="">Любой</option>'+SK.map(function(s,i){return[short(s[0]),i]}).sort(function(a,b){return a[0]<b[0]?-1:1}).map(function(s){return'<option value="'+s[1]+'">'+esc(s[0])+"</option>"}).join("");
+var chk=function(n){return[].slice.call(document.querySelectorAll('input[name="'+n+'"]:checked')).map(function(x){return x.value})};
+function pick(all){var day=all?null:S.day,only=all?null:S.only;var q=$("q").value.trim().toLowerCase(),r=chk("r"),l=chk("l"),c=$("city").value,s=$("skill").value;
+return V.filter(function(v){if(only&&!v[only])return false;return(only=="cl"||$("old").checked||!v.z||day)&&(!q||(v.t+" "+v.e).toLowerCase().indexOf(q)>=0)&&(!r.length||r.indexOf(v.r)>=0)&&(!l.length||l.indexOf(v.l)>=0)&&(!c||v.c==c)&&(s===""||v.q.indexOf(+s)>=0)&&(!$("sal").checked||v.p)&&(!$("fav").checked||fav[v.id])&&(!day||v.d==day)})}
+$("f").addEventListener("input",function(){S.n=40;draw()});
+$("clear").addEventListener("click",function(){$("f").reset();S.day=null;S.only=null;S.n=40;draw()});
+/* список */
+var money=function(p){return!p?"":p[0]&&p[1]?(p[0]==p[1]?p[0]:p[0]+"–"+p[1]):p[0]?"от "+p[0]:"до "+p[1]};
+var early=function(v){return/старш|ведущ|главн/i.test(v.t)&&(v.x=="Нет опыта"||v.x=="От 1 года до 3 лет")};
+function row(v){var url=/^https:\/\/([\w-]+\.)*hh\.ru\//.test(v.u||"")?v.u:"https://hh.ru/vacancy/"+encodeURIComponent(v.id);
+var hard=v.q.filter(function(i){return SK[i][1]=="hard"}).map(function(i){return esc(short(SK[i][0]))}),plus=v.s.filter(function(i){return SK[i][1]=="hard"}).map(function(i){return esc(short(SK[i][0]))});
+return'<article class="v"><div><h3><a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+esc(v.t)+"</a>"+(v.z?'<span class="badge c">закрыта '+day(v.z)+"</span>":fresh(v)?'<span class="badge n">новая</span>':"")+'</h3><p class="who">'+esc(v.e)+", "+esc(v.c)+"</p>"+(hard.length?'<p class="sk"><i>Требуют:</i> '+hard.join(", ")+"</p>":"")+(plus.length?'<p class="sk"><i>Будет плюсом:</i> '+plus.join(", ")+"</p>":"")+(early(v)?'<p class="note">Громкое название, но опыт просят до 3 лет</p>':"")+'</div><div class="right">'+(v.p?"<b>"+money(v.p)+" тыс. ₽</b>":"")+"<span>"+esc(v.l)+"<br>"+esc(v.x.toLowerCase())+'</span></div><button type="button" class="star" data-id="'+esc(v.id)+'" aria-pressed="'+!!fav[v.id]+'" aria-label="Отметить вакансию">'+(fav[v.id]?"★":"☆")+"</button></article>"}
+function list(){var A=pick(),h='<p class="count"><b>'+pl(A.length,"вакансия","вакансии","вакансий")+"</b>"+(S.day?" за "+day(S.day)+'. <button type="button" class="link" id="allday">Показать все дни</button>':"")+(S.only?" "+pl(A.length,S.only=="nw"?"добавилась":"закрылась",S.only=="nw"?"добавились":"закрылись",S.only=="nw"?"добавились":"закрылись").replace(/^\d+ /,"")+' с прошлого обновления. <button type="button" class="link" id="allday">Показать все</button>':"")+(A.some(function(v){return v.p})?" Зарплата указана на руки.":"")+"</p>",p=null,o=false;
+if(!A.length)h+='<div class="empty">По этим условиям вакансий нет. Уберите часть фильтров или выберите другой день.</div>';
+A.slice(0,S.n).forEach(function(v){if(v.d!=p){if(o)h+="</div>";h+='<h2 class="group">'+(v.d==last?"Сегодня, ":v.d==yest?"Вчера, ":"")+day(v.d)+'</h2><div class="list">';p=v.d;o=true}h+=row(v)});if(o)h+="</div>";
+if(A.length>S.n)h+='<button type="button" class="more" id="more">Показать ещё '+Math.min(40,A.length-S.n)+"</button>";
+$("p1").innerHTML=h}
+$("p1").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;if(b.id=="more"){S.n+=40;list()}else if(b.id=="allday"){S.day=null;S.only=null;draw()}else if(b.dataset.id){var i=b.dataset.id;if(fav[i])delete fav[i];else fav[i]=1;try{localStorage.setItem("hh-fav",JSON.stringify(fav))}catch(x){}b.setAttribute("aria-pressed",!!fav[i]);b.textContent=fav[i]?"★":"☆"}});
+/* аналитика */
+var pc=function(a,b){return b?Math.round(100*a/b):0},med=function(a,q){a=a.slice().sort(function(x,y){return x-y});var k=(a.length-1)*q,f=Math.floor(k);return a[f]+(a[Math.min(f+1,a.length-1)]-a[f])*(k-f)};
+function skills(A){var B=A.filter(function(v){return S.mode=="all"||v.h}),G=LV.map(function(l){return B.filter(function(v){return v.l==l})}),key=S.mode=="all"?"a":"q";
+var T=SK.map(function(s,i){return{i:i,n:short(s[0]),t:s[1],a:B.filter(function(v){return v[key].indexOf(i)>=0}).length}}).filter(function(x){return x.t==S.type&&x.a}).sort(function(a,b){return b.a-a.a}).slice(0,14);
+if(B.length<10)return'<p>Под фильтры попало меньше 10 вакансий, доли были бы случайными. Уберите часть фильтров.</p>';
+return'<div class="scroll"><table><thead><tr><th>Навык</th>'+LV.map(function(l,i){return"<th>"+l+", "+G[i].length+"</th>"}).join("")+"</tr></thead><tbody>"+T.map(function(x){return"<tr><td>"+esc(x.n)+"</td>"+G.map(function(g,j){var n=g.filter(function(v){return v[key].indexOf(x.i)>=0}).length,p=pc(n,g.length);return'<td><div class="b" data-tip="'+esc(x.n)+", "+LV[j]+": "+n+" из "+g.length+'"><div style="width:'+Math.round(p*1.3)+"px;background:"+LC[j]+'"></div>'+p+"%</div></td>"}).join("")+"</tr>"}).join("")+"</tbody></table></div>"}
+function pays(A){var R=LV.map(function(l){return A.filter(function(v){return v.p&&v.l==l}).map(function(v){return v.p[0]&&v.p[1]?(v.p[0]+v.p[1])/2:v.p[0]||v.p[1]})}),mx=Math.max.apply(0,[100].concat(R.map(function(a){return a.length?med(a,.75):0})));
+return"<table><thead><tr><th>Уровень</th><th>Медиана, тыс. ₽</th><th class='num'>Середина рынка</th></tr></thead><tbody>"+R.map(function(a,j){return"<tr><td>"+LV[j]+"\u00a0("+a.length+")</td>"+(a.length<5?"<td colspan=2>Меньше 5 вакансий с зарплатой</td>":'<td><div class="b"><div style="width:'+Math.round(med(a,.5)/mx*120)+"px;background:"+LC[j]+'"></div>'+Math.round(med(a,.5))+'</div></td><td class="num">'+Math.round(med(a,.25))+"–"+Math.round(med(a,.75))+"</td>")+"</tr>"}).join("")+"</tbody></table>"}
+function emps(A){var c={};if(D.emps)D.emps.forEach(function(x){c[x[0]]=x[1]});else A.forEach(function(v){c[v.e]=(c[v.e]||0)+1});var K=Object.keys(c).sort(function(a,b){return c[b]-c[a]||(a<b?-1:1)}).slice(0,10),m=c[K[0]]||1;
+return"<table><tbody>"+K.map(function(k){return"<tr><td>"+esc(k)+'</td><td><div class="b" data-tip="'+esc(k)+": "+pc(c[k],D.emps?V.length:A.length)+'% вакансий"><div style="width:'+Math.round(c[k]/m*130)+'px;background:var(--l2)"></div>'+c[k]+"</div></td></tr>"}).join("")+"</tbody></table>"}
+function finds(A){var ai=SK.findIndex(function(s){return s[0]=="LLM/ИИ"}),R=A.filter(function(v){return v.h}),sb=R.filter(function(v){return/сбер/i.test(v.e)}),ot=R.filter(function(v){return!/сбер/i.test(v.e)}),f=function(a){return a.filter(function(v){return v.q.indexOf(ai)>=0}).length},
+g=A.filter(function(v){return/старш|ведущ|главн/i.test(v.t)}),s=A.filter(function(v){return/senior/i.test(v.t)&&!/старш|ведущ|главн/i.test(v.t)}),yx=function(a){return a.filter(function(v){return v.x=="Нет опыта"||v.x=="От 1 года до 3 лет"}).length};
+var it=function(b,t,n){return"<div><b>"+b+"</b><span>"+t+"<small>"+n+"</small></span></div>"},P=function(a,b){return b?pc(a,b)+"%":"нет"};
+return'<div class="find">'+it(P(yx(g),g.length)+" и "+P(yx(s),s.length),"просят опыт до 3 лет: «старшие, ведущие, главные» и Senior",yx(g)+" из "+g.length+" и "+yx(s)+" из "+s.length)+it(P(f(sb),sb.length)+" и "+P(f(ot),ot.length),"требуют навык работы с ИИ: Сбер и остальные",f(sb)+" из "+sb.length+" и "+f(ot)+" из "+ot.length)+it(P(A.filter(function(v){return!v.p}).length,A.length),"не показывают зарплату в рублях за месяц",A.filter(function(v){return!v.p}).length+" из "+A.length)+it(P(A.filter(function(v){return v.k}).length,A.length),"оставили пустым поле «Ключевые навыки»",A.filter(function(v){return v.k}).length+" из "+A.length)+"</div>"}
+function flow(){var R=(D.runs||[]).slice().reverse();if(!R.length)return"<p>Таблица появится после первого обновления.</p>";
+var m=1;R.forEach(function(r){m=Math.max(m,r.new,r.closed)});
+return'<div class="scroll"><table><thead><tr><th>Обновление</th><th>Добавилось</th><th>Закрылось</th><th class="num">Открыто</th></tr></thead><tbody>'+R.map(function(r){return"<tr><td>"+day(r.at.slice(0,10))+", "+r.at.slice(11,16)+"</td>"+[[r.new,"var(--l2)"],[r.closed,"var(--l1)"]].map(function(x){return'<td><div class="b"><div style="width:'+Math.round(x[0]/m*120)+"px;background:"+x[1]+'"></div>'+x[0]+"</div></td>"}).join("")+'<td class="num">'+r.open+"</td></tr>"}).join("")+"</tbody></table></div>"}
+function anal(){var A=pick(true);
+var sw=function(n,v,t){return'<label class="chk"><input type="radio" name="'+n+'" value="'+v+'"'+(S[n]==v?" checked":"")+">"+t+"</label>"};
+$("p2").innerHTML='<p class="count">Посчитано по <b>'+pl(A.length,"вакансии","вакансиям","вакансиям")+"</b>. Фильтры учитываются"+(NC?"":", а выбранный день и новые вакансии меняют только список")+".</p>"+(A.length?'<div class="an"><section class="box wide"><h2>Навыки по уровням</h2><p>Доля вакансий уровня. «Требуют» — навык стоит в блоке требований, «упоминают» — встречается где угодно.</p><div class="sw">'+sw("mode","req","Требуют")+sw("mode","all","Упоминают")+'</div><div class="sw">'+sw("type","hard","Hard skills")+sw("type","soft","Soft skills")+"</div>"+skills(A)+'</section><section class="box wide"><h2>Выводы исследования сегодня</h2><p>Те же проверки, что в презентации, на текущих вакансиях. Без фильтра по роли сюда входят и смежные роли, поэтому цифры отличаются от слайдов.</p>'+finds(A)+'</section><section class="box"><h2>Зарплаты</h2><p>На руки, только вакансии с открытой зарплатой.</p>'+pays(A)+'</section><section class="box"><h2>Кто нанимает</h2><p>Десять работодателей с наибольшим числом вакансий'+(D.emps?", без фильтров":"")+'.</p>'+emps(A)+'</section><section class="box wide"><h2>Движение рынка</h2><p>Последние 14 обновлений, без фильтров.</p>'+flow()+"</section></div>":'<div class="empty">По этим условиям вакансий нет. Уберите часть фильтров.</div>')}
+$("p2").addEventListener("change",function(e){if(e.target.name){S[e.target.name]=e.target.value;var n=e.target.name,v=e.target.value;anal();var x=document.querySelector('input[name="'+n+'"][value="'+v+'"]');if(x)x.focus()}});
+/* подсказка */
+var tip=$("tip");document.addEventListener("mousemove",function(e){var b=e.target.closest&&e.target.closest("[data-tip]");if(!b){tip.style.opacity=0;return}tip.textContent=b.dataset.tip;tip.style.opacity=1;tip.style.left=Math.min(e.clientX+14,innerWidth-tip.offsetWidth-8)+"px";tip.style.top=(e.clientY+16)+"px"});
+[1,2].forEach(function(n){$("t"+n).addEventListener("click",function(){S.tab=n;draw()})});
+function draw(){[1,2].forEach(function(n){$("t"+n).setAttribute("aria-selected",S.tab==n);$("p"+n).hidden=S.tab!=n});[].forEach.call(document.querySelectorAll(".day:not(:disabled)"),function(b){b.setAttribute("aria-pressed",S.tab==1&&b.dataset.d==S.day)});S.tab==1?list():anal()}
+var mq=matchMedia("(max-width:860px)"),fo=function(){$("fold").open=!mq.matches};fo();mq.addEventListener("change",fo);
+draw();
+})();
+</script>
+</body>
+</html>
