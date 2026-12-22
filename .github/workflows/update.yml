@@ -17,7 +17,7 @@ concurrency:
 env:
   TZ: Europe/Moscow
   # "0" - только обобщённая статистика, "1" - список вакансий со ссылками на hh.ru
-  SHOW_CARDS: "0"
+  SHOW_CARDS: "1"
 
 jobs:
   update:
