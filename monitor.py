@@ -329,6 +329,27 @@ def pay(s):
     return r if any(r) else None
 
 
+NAMED = re.compile(r"junior|младш|стаж[её]р|начинающ|intern|trainee|middle|миддл|мидл|senior|старш|ведущ|главн|lead|руководител|principal|лид ", re.I)
+CARD = {"Нет опыта": 0, "От 1 года до 3 лет": 1, "От 3 до 6 лет": 3, "Более 6 лет": 6}
+YEARS = re.compile(r"(?:опыт|стаж)[^.;:!?\n]{0,110}?(?:от|не менее|более|минимум)\s*(\d{1,2})[\s-]*(?:х|ти|рех|рёх)?\s*(?:лет|года?)\b"
+                   r"|(?:от|не менее|более|минимум)\s*(\d{1,2})[\s-]*(?:х|ти)?\s*(?:лет|года?)\s*(?:опыта|стажа)", re.I)
+FORMAT = {"REMOTE": "удалённо", "HYBRID": "гибрид", "ON_SITE": "офис", "FIELD_WORK": "разъезды"}
+VERSION = 2        # состав записи: старые записи один раз загружаются заново
+
+
+def place(v):
+    """Город места работы. area у hh.ru - регион публикации, он может быть другим."""
+    a = v.get("address") or {}
+    return (a.get("city") or "").strip() or (v.get("area") or {}).get("name", "")
+
+
+def text_years(body, exp):
+    """Сколько лет опыта просят в тексте, если это меньше, чем в карточке. Иначе 0."""
+    y = [int(x[1] or x[2]) for c, l in lines(body) if c not in ("offer", "about", "plus") for x in YEARS.finditer(l)]
+    top = max(y) if y else 0
+    return top if 2 <= top < CARD.get(exp, 0) else 0
+
+
 def record(v, today, keep_text=False):
     name = lambda k: (v.get(k) or {}).get("name", "")
     body = text(v.get("description")); blocks = {}
@@ -336,10 +357,12 @@ def record(v, today, keep_text=False):
         blocks[c] = blocks.get(c, "") + "\n" + l
     req = tag(blocks.get("req", "")); keys = [k["name"] for k in v.get("key_skills") or []]
     r = {"title": v["name"], "url": v.get("alternate_url") or "https://hh.ru/vacancy/%s" % v["id"], "employer": name("employer"),
-         "city": name("area"), "exp": name("experience"), "level": level(v["name"], name("experience")),
+         "city": place(v), "exp": name("experience"), "level": level(v["name"], name("experience")),
          "role": role(v["name"], [str(x["id"]) for x in v.get("professional_roles") or []]),
          "pay": pay(v.get("salary_range") or v.get("salary")), "has_req": "req" in blocks, "req": sorted(req),
          "plus": sorted(tag(blocks.get("plus", "")) - req), "all": sorted(tag(body + "\n" + "\n".join(keys))),
+         "fmt": [FORMAT[f["id"]] for f in v.get("work_format") or [] if f.get("id") in FORMAT],
+         "text_exp": text_years(body, name("experience")), "by_exp": not NAMED.search(v["name"]), "v": VERSION,
          "no_keys": not keys, "published": (v.get("published_at") or "")[:10], "seen": today, "closed": None}
     if keep_text:
         r["text"] = body
@@ -374,7 +397,8 @@ def build(db, error=None):
     last = ok[-1] if ok else None
     rows = [[i, r["title"], r["employer"], r["city"], r["level"], r["role"], r["exp"], r["pay"], r["req"], r["plus"], r["all"],
              int(r["has_req"]), r["published"], r["seen"], r["closed"], int(r["no_keys"]),
-             int(bool(last) and r.get("added_at") == last["at"]), int(bool(last) and r.get("closed_at") == last["at"])] for i, r in db["items"].items()]
+             int(bool(last) and r.get("added_at") == last["at"]), int(bool(last) and r.get("closed_at") == last["at"]),
+             ", ".join(r.get("fmt") or []), r.get("text_exp", 0), int(r.get("by_exp", False))] for i, r in db["items"].items()]
     emps = None
     if not cards():             # без названий, номеров и работодателей: только то, что нужно для расчётов
         count = {}
@@ -384,7 +408,7 @@ def build(db, error=None):
         for n, x in enumerate(sorted(rows, key=lambda x: (x[12], x[4], x[5]))):
             t = x[1].lower()
             x[0], x[1], x[2] = n, "старший" if re.search("старш|ведущ|главн", t) else "senior" if "senior" in t else "", "Сбер" if "сбер" in x[2].lower() else ""
-            x[16] = x[17] = 0
+            x[16] = x[17] = x[19] = 0
         rows.sort(key=lambda x: x[0])
     data = {"cloud": CLOUD, "cards": cards(), "emps": emps, "updated": ok[-1]["at"] if ok else None, "last": last, "prev": ok[-2]["at"] if len(ok) > 1 else None, "runs": ok[1:][-14:], "error": error,
             "started": ok[0]["at"][:10] if ok else None, "skills": [[n, t] for n, t, _, _ in SKILLS], "rows": rows}
@@ -410,6 +434,9 @@ def update():
     good = {i for i, v in found.items() if wanted(v)}
     todo = [i for i in good if i not in items]
     print("Подходящих открытых: %d, из них новых: %d" % (len(good), len(todo)))
+    old = [i for i in good if i in items and items[i].get("v") != VERSION]
+    if old:
+        print("Записей старого образца: %d, загружаю их заново, это один раз" % len(old))
     new, fresh, gone = 0, [], []
     try:
         for n, i in enumerate(todo, 1):
@@ -418,6 +445,13 @@ def update():
                 items[i] = record(v, today, keep); items[i]["added_at"] = stamp; new += 1; fresh.append(items[i])
             if n % 50 == 0:
                 print("  загружено %d из %d" % (n, len(todo))); save(db)
+        for n, i in enumerate(old, 1):       # дата появления и отметка о закрытии сохраняются
+            v = hh.get("/vacancies/" + i)
+            if v and v.get("name"):
+                was = items[i]; items[i] = record(v, today, keep)
+                items[i].update({k: was[k] for k in ("seen", "closed", "added_at", "closed_at") if k in was})
+            if n % 50 == 0:
+                print("  обновлено %d из %d" % (n, len(old))); save(db)
         back = closed = 0
         for i in good:                       # снова открыли
             if items.get(i, {}).get("closed"):
