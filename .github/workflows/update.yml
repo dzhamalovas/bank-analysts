@@ -90,9 +90,21 @@ jobs:
         if: steps.day.outputs.skip != 'yes'
         with:
           path: site
-      - uses: actions/deploy-pages@v4
-        if: steps.day.outputs.skip != 'yes'
+      # GitHub иногда не сразу находит только что загруженную страницу. Тогда ждём и публикуем ещё раз,
+      # без нового обращения к hh.ru. Если не вышло и со второй попытки, запуск закончится ошибкой.
+      - name: Опубликовать
         id: deploy
+        if: steps.day.outputs.skip != 'yes'
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+
+      - name: Подождать перед повтором
+        if: steps.deploy.outcome == 'failure'
+        run: sleep 40
+
+      - name: Опубликовать ещё раз
+        if: steps.deploy.outcome == 'failure'
+        uses: actions/deploy-pages@v4
 
       # после публикации: если она сорвётся, день не закроется и следующая попытка всё повторит
       - name: Сохранить базу в зашифрованном виде
