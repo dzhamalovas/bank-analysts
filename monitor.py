@@ -465,8 +465,9 @@ def update():
         save(db)
     db["runs"].append({"at": stamp, "new": new, "closed": closed, "back": back,
                        "open": sum(not r["closed"] for r in items.values())})
-    if CLOUD:                   # закрытые вакансии на публичном сайте не храним
-        db["items"] = {i: r for i, r in items.items() if not r["closed"]}
+    if CLOUD:                   # на публичном сайте закрытые остаются на 30 дней, без списка вакансий не хранятся
+        edge = (now.date() - dt.timedelta(days=30)).isoformat()
+        db["items"] = {i: r for i, r in items.items() if not r["closed"] or cards() and r["closed"] >= edge}
     save(db); build(db)
     if CLOUD:                   # журнал GitHub виден всем, поэтому без названий
         print("Готово. Новых: %d, закрылось: %d, открыто: %d" % (new, closed, db["runs"][-1]["open"])); return

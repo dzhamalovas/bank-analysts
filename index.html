@@ -119,7 +119,7 @@ tr:last-child td{border-bottom:0}
 .find span{font-size:15px}
 .find small{display:block;color:var(--soft);font-size:14px}
 .foot{max-width:1320px;margin:18px auto 0;padding:0 28px;color:var(--soft);font-size:14px}
-.nocards .tabs,.nocards .own{display:none}
+.nocards .tabs,.nocards .own,.off{display:none!important}
 .nocards .cols{margin-top:24px}
 #tip{position:fixed;pointer-events:none;background:var(--panel2);border:1px solid var(--edge);color:var(--ink);padding:7px 12px;border-radius:12px;font-size:14px;line-height:1.35;z-index:9;opacity:0;max-width:260px}
 .fold>summary{display:none}
@@ -191,14 +191,14 @@ var fav={};try{fav=JSON.parse(localStorage.getItem("hh-fav")||"{}")}catch(e){}
 var NC=D.cards===false,S={tab:NC?2:1,day:null,only:null,n:40,mode:"req",type:"hard"};
 /* шапка */
 if(NC){document.body.classList.add("nocards");$("dayhint").textContent="По дате публикации, 30 дней"}
-if(D.cloud){$("oldl").style.display="none";$("foot").hidden=false;$("foot").textContent="Учебное исследование. Сайт не связан с HeadHunter."+(NC?" Показана только обобщённая статистика по открытым вакансиям.":"")}
+if(D.cloud){$("foot").hidden=false;$("foot").textContent="Учебное исследование. Сайт не связан с HeadHunter."+(NC?" Показана только обобщённая статистика по открытым вакансиям.":"")}
 $("stamp").textContent=D.updated?"Обновлено "+day(last)+" в "+D.updated.slice(11,16):"Ещё не обновлялось";
 var age=D.updated?(Date.now()-new Date(D.updated).getTime())/36e5:0;
 if(D.error)$("warn").innerHTML='<p class="warn">Последнее обновление не прошло. '+esc(D.error)+' Ниже данные прошлого раза.</p>';
 else if(age>48)$("warn").innerHTML='<p class="warn">Данные не обновлялись '+pl(Math.floor(age/24),"день","дня","дней")+(D.cloud?".":". Запустите run.bat или проверьте ежедневный запуск.")+"</p>";
 var op=V.filter(function(v){return!v.z}),fr=op.filter(fresh).length;
 $("dayt").textContent=(fr?pl(fr,"новая вакансия","новые вакансии","новых вакансий")+" за вчера и сегодня, ":"За вчера и сегодня новых нет, ")+pl(op.length,"открыта","открыто","открыто")+" всего";
-$("oldn").textContent=V.length-op.length;
+$("oldn").textContent=V.length-op.length;$("oldl").classList.toggle("off",V.length==op.length);
 /* с прошлого обновления */
 (function(){var L=D.last,box=$("since");if(!L||!D.prev)return;var w=D.prev.slice(0,10),when=(w==last?"сегодня":w==yest?"вчера":day(w))+" в "+D.prev.slice(11,16);
 var part=function(k,n,t){var A=V.filter(function(v){return v[k]});if(!n)return"";return"<h4>"+t+": "+n+"</h4>"+(A.length?"<ul>"+A.slice(0,3).map(function(v){return"<li>"+esc(v.t)+"<span>"+esc(v.e)+"</span></li>"}).join("")+'</ul><button type="button" class="link" data-only="'+k+'">Показать в списке</button>':"")};
@@ -221,7 +221,7 @@ $("city").innerHTML='<option value="">Все города</option>'+Object.keys(
 $("skill").innerHTML='<option value="">Любой</option>'+SK.map(function(s,i){return[short(s[0]),i]}).sort(function(a,b){return a[0]<b[0]?-1:1}).map(function(s){return'<option value="'+s[1]+'">'+esc(s[0])+"</option>"}).join("");
 var chk=function(n){return[].slice.call(document.querySelectorAll('input[name="'+n+'"]:checked')).map(function(x){return x.value})};
 function pick(all){var day=all?null:S.day,only=all?null:S.only;var q=$("q").value.trim().toLowerCase(),r=chk("r"),l=chk("l"),c=$("city").value,s=$("skill").value;
-return V.filter(function(v){if(only&&!v[only])return false;return(only=="cl"||$("old").checked||!v.z||day)&&(!q||(v.t+" "+v.e).toLowerCase().indexOf(q)>=0)&&(!r.length||r.indexOf(v.r)>=0)&&(!l.length||l.indexOf(v.l)>=0)&&(!c||v.c==c)&&(s===""||v.q.indexOf(+s)>=0)&&(!$("sal").checked||v.p)&&(!$("fav").checked||fav[v.id])&&(!day||v.d==day)})}
+return V.filter(function(v){if(only&&!v[only])return false;return(only=="cl"||!all&&$("old").checked||!v.z||day)&&(!q||(v.t+" "+v.e).toLowerCase().indexOf(q)>=0)&&(!r.length||r.indexOf(v.r)>=0)&&(!l.length||l.indexOf(v.l)>=0)&&(!c||v.c==c)&&(s===""||v.q.indexOf(+s)>=0)&&(!$("sal").checked||v.p)&&(!$("fav").checked||fav[v.id])&&(!day||v.d==day)})}
 $("f").addEventListener("input",function(){S.n=40;draw()});
 $("clear").addEventListener("click",function(){$("f").reset();S.day=null;S.only=null;S.n=40;draw()});
 /* список */
@@ -255,7 +255,7 @@ var m=1;R.forEach(function(r){m=Math.max(m,r.new,r.closed)});
 return'<div class="scroll"><table><thead><tr><th>Обновление</th><th>Добавилось</th><th>Закрылось</th><th class="num">Открыто</th></tr></thead><tbody>'+R.map(function(r){return"<tr><td>"+day(r.at.slice(0,10))+", "+r.at.slice(11,16)+"</td>"+[[r.new,"var(--l2)"],[r.closed,"var(--l1)"]].map(function(x){return'<td><div class="b"><div style="width:'+Math.round(x[0]/m*120)+"px;background:"+x[1]+'"></div>'+x[0]+"</div></td>"}).join("")+'<td class="num">'+r.open+"</td></tr>"}).join("")+"</tbody></table></div>"}
 function anal(){var A=pick(true);
 var sw=function(n,v,t){return'<label class="chk"><input type="radio" name="'+n+'" value="'+v+'"'+(S[n]==v?" checked":"")+">"+t+"</label>"};
-$("p2").innerHTML='<p class="count">Посчитано по <b>'+pl(A.length,"вакансии","вакансиям","вакансиям")+"</b>. Фильтры учитываются"+(NC?"":", а выбранный день и новые вакансии меняют только список")+".</p>"+(A.length?'<div class="an"><section class="box wide"><h2>Навыки по уровням</h2><p>Доля вакансий уровня. «Требуют» — навык стоит в блоке требований, «упоминают» — встречается где угодно.</p><div class="sw">'+sw("mode","req","Требуют")+sw("mode","all","Упоминают")+'</div><div class="sw">'+sw("type","hard","Hard skills")+sw("type","soft","Soft skills")+"</div>"+skills(A)+'</section><section class="box wide"><h2>Выводы исследования сегодня</h2><p>Те же проверки, что в презентации, на текущих вакансиях. Без фильтра по роли сюда входят и смежные роли, поэтому цифры отличаются от слайдов.</p>'+finds(A)+'</section><section class="box"><h2>Зарплаты</h2><p>На руки, только вакансии с открытой зарплатой.</p>'+pays(A)+'</section><section class="box"><h2>Кто нанимает</h2><p>Десять работодателей с наибольшим числом вакансий'+(D.emps?", без фильтров":"")+'.</p>'+emps(A)+'</section><section class="box wide"><h2>Движение рынка</h2><p>Последние 14 обновлений, без фильтров.</p>'+flow()+"</section></div>":'<div class="empty">По этим условиям вакансий нет. Уберите часть фильтров.</div>')}
+$("p2").innerHTML='<p class="count">Посчитано по <b>'+pl(A.length,"вакансии","вакансиям","вакансиям")+"</b>. Фильтры учитываются"+(NC?"":", а выбранный день, новые и закрытые вакансии меняют только список")+".</p>"+(A.length?'<div class="an"><section class="box wide"><h2>Навыки по уровням</h2><p>Доля вакансий уровня. «Требуют» — навык стоит в блоке требований, «упоминают» — встречается где угодно.</p><div class="sw">'+sw("mode","req","Требуют")+sw("mode","all","Упоминают")+'</div><div class="sw">'+sw("type","hard","Hard skills")+sw("type","soft","Soft skills")+"</div>"+skills(A)+'</section><section class="box wide"><h2>Выводы исследования сегодня</h2><p>Те же проверки, что в презентации, на текущих вакансиях. Без фильтра по роли сюда входят и смежные роли, поэтому цифры отличаются от слайдов.</p>'+finds(A)+'</section><section class="box"><h2>Зарплаты</h2><p>На руки, только вакансии с открытой зарплатой.</p>'+pays(A)+'</section><section class="box"><h2>Кто нанимает</h2><p>Десять работодателей с наибольшим числом вакансий'+(D.emps?", без фильтров":"")+'.</p>'+emps(A)+'</section><section class="box wide"><h2>Движение рынка</h2><p>Последние 14 обновлений, без фильтров.</p>'+flow()+"</section></div>":'<div class="empty">По этим условиям вакансий нет. Уберите часть фильтров.</div>')}
 $("p2").addEventListener("change",function(e){if(e.target.name){S[e.target.name]=e.target.value;var n=e.target.name,v=e.target.value;anal();var x=document.querySelector('input[name="'+n+'"][value="'+v+'"]');if(x)x.focus()}});
 /* подсказка */
 var tip=$("tip");document.addEventListener("mousemove",function(e){var b=e.target.closest&&e.target.closest("[data-tip]");if(!b){tip.style.opacity=0;return}tip.textContent=b.dataset.tip;tip.style.opacity=1;tip.style.left=Math.min(e.clientX+14,innerWidth-tip.offsetWidth-8)+"px";tip.style.top=(e.clientY+16)+"px"});
