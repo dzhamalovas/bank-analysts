@@ -2,7 +2,7 @@ name: Обновление сайта
 
 on:
   schedule:
-    - cron: "23 6 * * *"   # каждый день в 09:23 по Москве, GitHub может задержать запуск
+    - cron: "10 7 * * *"   # каждый день в 10:10 по Москве, GitHub может задержать запуск
   workflow_dispatch:       # кнопка Run workflow
 
 permissions:
