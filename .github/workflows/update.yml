@@ -8,7 +8,11 @@ on:
     - cron: "10 7 * * *"    # 10:10
     - cron: "10 10 * * *"   # 13:10
     - cron: "10 14 * * *"   # 17:10
-  workflow_dispatch:       # кнопка Run workflow
+  workflow_dispatch:       # кнопка Run workflow и внешний планировщик
+    inputs:
+      auto:
+        description: "yes присылает внешний планировщик, при ручном запуске не менять"
+        default: "no"
 
 permissions:
   contents: write
@@ -36,13 +40,15 @@ jobs:
 
       - name: Проверить, обновлялся ли сайт сегодня по расписанию
         id: day
+        env:
+          AUTO: ${{ github.event_name == 'schedule' && 'yes' || inputs.auto }}
         run: |
           mark="База на $(date +%F), по расписанию"
           last=""
           if git fetch --depth=1 origin state 2>/dev/null; then last=$(git log -1 --format=%s FETCH_HEAD); fi
           skip=no; label="База на $(date +%F)"
           if [ "$last" = "$mark" ]; then label="$mark"; fi
-          if [ "$GITHUB_EVENT_NAME" = "schedule" ]; then
+          if [ "$AUTO" = "yes" ]; then
             if [ "$last" = "$mark" ]; then skip=yes; echo "Сегодня уже обновлено, этот запуск запасной"; fi
             label="$mark"
           fi
