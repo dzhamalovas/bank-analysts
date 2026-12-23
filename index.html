@@ -36,6 +36,16 @@ a{color:var(--ink)}
 .pop li{padding:4px 0;overflow-wrap:anywhere}
 .pop li span{display:block;color:var(--soft);font-size:13.5px}
 .pop .link{font-size:14px;margin-top:4px}
+.why{position:relative;white-space:nowrap}
+.q{position:relative;width:22px;height:22px;padding:0;margin-left:7px;border:1px solid var(--edge);border-radius:50%;background:var(--panel2);color:var(--rose);font-size:13px;font-weight:600;line-height:20px;text-align:center}
+.q:after{content:"";position:absolute;inset:-11px}
+.why .pop{left:0;right:auto;width:330px;max-width:calc(100vw - 80px);white-space:normal}
+.why .pop table{margin:4px 0 0}
+.why .pop th,.why .pop td{padding:5px 0 5px 12px;font-size:14px;text-align:right;white-space:nowrap}
+.why .pop th:first-child,.why .pop td:first-child{padding-left:0;text-align:left;white-space:normal}
+.why .pop p:last-child{margin:10px 0 0}
+.why.open .pop{visibility:visible;opacity:1}
+@media (hover:hover){.why:hover .pop{visibility:visible;opacity:1}}
 /* панели */
 .days,.box,.list,.empty,.fold{background:var(--panel);border:1px solid var(--edge);border-radius:22px}
 /* лента дней */
@@ -242,8 +252,13 @@ function skills(A){var B=A.filter(function(v){return S.mode=="all"||v.h}),G=LV.m
 var T=SK.map(function(s,i){return{i:i,n:short(s[0]),t:s[1],a:B.filter(function(v){return v[key].indexOf(i)>=0}).length}}).filter(function(x){return x.t==S.type&&x.a}).sort(function(a,b){return b.a-a.a}).slice(0,14);
 if(B.length<10)return'<p>Под фильтры попало меньше 10 вакансий, доли были бы случайными. Уберите часть фильтров.</p>';
 return'<div class="scroll"><table><thead><tr><th>Навык</th>'+LV.map(function(l,i){return"<th>"+l+", "+G[i].length+"</th>"}).join("")+"</tr></thead><tbody>"+T.map(function(x){return"<tr><td>"+esc(x.n)+"</td>"+G.map(function(g,j){var n=g.filter(function(v){return v[key].indexOf(x.i)>=0}).length,p=pc(n,g.length);return'<td><div class="b" data-tip="'+esc(x.n)+", "+LV[j]+": "+n+" из "+g.length+'"><div style="width:'+Math.round(p*1.3)+"px;background:"+LC[j]+'"></div>'+p+"%</div></td>"}).join("")+"</tr>"}).join("")+"</tbody></table></div>"}
+/* почему медиана Senior ниже Middle: считается по тем же вакансиям, что и таблица */
+function why(A){var g=function(l){return A.filter(function(v){return v.p&&v.l==l})},m=g("Middle"),s=g("Senior"),
+F=[["Кредитные аналитики",function(v){return/кредитн/i.test(v.t)},1],["Опыт до 3 лет",function(v){return v.x=="Нет опыта"||v.x=="От 1 года до 3 лет"},1],["Работа в Москве",function(v){return v.c=="Москва"},-1],["Указано только «от»",function(v){return v.p[0]&&!v.p[1]},1]],
+L=F.map(function(f){return[f[0],s.filter(f[1]).length,m.filter(f[1]).length,f[2]]}).filter(function(x){return(x[1]/s.length-x[2]/m.length)*x[3]>=.15});
+return'<button type="button" class="q" aria-expanded="false" aria-controls="why" aria-label="Почему у Senior меньше, чем у Middle">?</button><div class="pop" id="why"><div><h4 style="margin-top:0">Почему у Senior меньше, чем у Middle</h4>'+(L.length?"<p>Вакансии в этих группах разные:</p><table><thead><tr><th></th><th>Senior</th><th>Middle</th></tr></thead><tbody>"+L.map(function(x){return"<tr><td>"+x[0]+"</td><td>"+x[1]+" из "+s.length+"</td><td>"+x[2]+" из "+m.length+"</td></tr>"}).join("")+"</tbody></table>":"")+"<p>Вакансий с зарплатой мало, поэтому медиана здесь только ориентир.</p></div></div>"}
 function pays(A){var R=LV.map(function(l){return A.filter(function(v){return v.p&&v.l==l}).map(function(v){return v.p[0]&&v.p[1]?(v.p[0]+v.p[1])/2:v.p[0]||v.p[1]})}),mx=Math.max.apply(0,[100].concat(R.map(function(a){return a.length?med(a,.75):0})));
-return"<table><thead><tr><th>Уровень</th><th>Медиана, тыс. ₽</th><th class='num'>Середина рынка</th></tr></thead><tbody>"+R.map(function(a,j){return"<tr><td>"+LV[j]+"\u00a0("+a.length+")</td>"+(a.length<5?"<td colspan=2>Меньше 5 вакансий с зарплатой</td>":'<td><div class="b"><div style="width:'+Math.round(med(a,.5)/mx*120)+"px;background:"+LC[j]+'"></div>'+Math.round(med(a,.5))+'</div></td><td class="num">'+Math.round(med(a,.25))+"–"+Math.round(med(a,.75))+"</td>")+"</tr>"}).join("")+"</tbody></table>"}
+return"<table><thead><tr><th>Уровень</th><th>Медиана, тыс. ₽</th><th class='num'>Середина рынка</th></tr></thead><tbody>"+R.map(function(a,j){var w=j==2&&a.length>4&&R[1].length>4&&Math.round(med(a,.5))<Math.round(med(R[1],.5));return"<tr><td"+(w?' class="why"':"")+">"+LV[j]+"\u00a0("+a.length+")"+(w?why(A):"")+"</td>"+(a.length<5?"<td colspan=2>Меньше 5 вакансий с зарплатой</td>":'<td><div class="b"><div style="width:'+Math.round(med(a,.5)/mx*120)+"px;background:"+LC[j]+'"></div>'+Math.round(med(a,.5))+'</div></td><td class="num">'+Math.round(med(a,.25))+"–"+Math.round(med(a,.75))+"</td>")+"</tr>"}).join("")+"</tbody></table>"}
 function emps(A){var c={};if(D.emps)D.emps.forEach(function(x){c[x[0]]=x[1]});else A.forEach(function(v){c[v.e]=(c[v.e]||0)+1});var K=Object.keys(c).sort(function(a,b){return c[b]-c[a]||(a<b?-1:1)}).slice(0,10),m=c[K[0]]||1;
 return"<table><tbody>"+K.map(function(k){return"<tr><td>"+esc(k)+'</td><td><div class="b" data-tip="'+esc(k)+": "+pc(c[k],D.emps?V.length:A.length)+'% вакансий"><div style="width:'+Math.round(c[k]/m*130)+'px;background:var(--l2)"></div>'+c[k]+"</div></td></tr>"}).join("")+"</tbody></table>"}
 function finds(A){var ai=SK.findIndex(function(s){return s[0]=="LLM/ИИ"}),R=A.filter(function(v){return v.h}),sb=R.filter(function(v){return/сбер/i.test(v.e)}),ot=R.filter(function(v){return!/сбер/i.test(v.e)}),f=function(a){return a.filter(function(v){return v.q.indexOf(ai)>=0}).length},
@@ -256,6 +271,8 @@ return'<div class="scroll"><table><thead><tr><th>Обновление</th><th>Д
 function anal(){var A=pick(true);
 var sw=function(n,v,t){return'<label class="chk"><input type="radio" name="'+n+'" value="'+v+'"'+(S[n]==v?" checked":"")+">"+t+"</label>"};
 $("p2").innerHTML='<p class="count">Посчитано по <b>'+pl(A.length,"вакансии","вакансиям","вакансиям")+"</b>. Фильтры учитываются"+(NC?"":", а выбранный день, новые и закрытые вакансии меняют только список")+".</p>"+(A.length?'<div class="an"><section class="box wide"><h2>Навыки по уровням</h2><p>Доля вакансий уровня. «Требуют» — навык стоит в блоке требований, «упоминают» — встречается где угодно.</p><div class="sw">'+sw("mode","req","Требуют")+sw("mode","all","Упоминают")+'</div><div class="sw">'+sw("type","hard","Hard skills")+sw("type","soft","Soft skills")+"</div>"+skills(A)+'</section><section class="box wide"><h2>Выводы исследования сегодня</h2><p>Те же проверки, что в презентации, на текущих вакансиях. Без фильтра по роли сюда входят и смежные роли, поэтому цифры отличаются от слайдов.</p>'+finds(A)+'</section><section class="box"><h2>Зарплаты</h2><p>На руки, только вакансии с открытой зарплатой.</p>'+pays(A)+'</section><section class="box"><h2>Кто нанимает</h2><p>Десять работодателей с наибольшим числом вакансий'+(D.emps?", без фильтров":"")+'.</p>'+emps(A)+'</section><section class="box wide"><h2>Движение рынка</h2><p>Последние 14 обновлений, без фильтров.</p>'+flow()+"</section></div>":'<div class="empty">По этим условиям вакансий нет. Уберите часть фильтров.</div>')}
+document.addEventListener("click",function(e){var q=e.target.closest(".q"),w=document.querySelector(".why");if(!w||!q&&e.target.closest(".why"))return;var o=!!q&&!w.classList.contains("open");w.classList.toggle("open",o);w.querySelector(".q").setAttribute("aria-expanded",o)});
+document.addEventListener("keydown",function(e){var w=document.querySelector(".why.open");if(e.key=="Escape"&&w){w.classList.remove("open");w.querySelector(".q").setAttribute("aria-expanded",false)}});
 $("p2").addEventListener("change",function(e){if(e.target.name){S[e.target.name]=e.target.value;var n=e.target.name,v=e.target.value;anal();var x=document.querySelector('input[name="'+n+'"][value="'+v+'"]');if(x)x.focus()}});
 /* подсказка */
 var tip=$("tip");document.addEventListener("mousemove",function(e){var b=e.target.closest&&e.target.closest("[data-tip]");if(!b){tip.style.opacity=0;return}tip.textContent=b.dataset.tip;tip.style.opacity=1;tip.style.left=Math.min(e.clientX+14,innerWidth-tip.offsetWidth-8)+"px";tip.style.top=(e.clientY+16)+"px"});
